@@ -1,4 +1,4 @@
-function [scalRatioKE, scalLambdaTheory, scalLambda_Measured, info] = sim1d(scalDampHat, scalNumPart, scalMassHat, scalSpringHat, options)
+function [scalRatioKE, scalLambdaTheory, scalLambda_Measured, info, trace] = sim1d(scalDampHat, scalNumPart, scalMassHat, scalSpringHat, options)
     % sim1d: 1D ball–chain simulation in fully dimensionless units
 %
 % Inputs (all hats, dimensionless):
@@ -380,6 +380,24 @@ function [scalRatioKE, scalLambdaTheory, scalLambda_Measured, info] = sim1d(scal
         end
     end
 
+%% force trace over the steps run
+
+    if nargout >= 5
+        stepsRun    = info.stepsRun;
+        vecPosRun   = matPosX(:, 1:stepsRun);
+        vecVelRun   = matVelX(:, 1:stepsRun);
+        vecGapTop   = vecPosRun(2, :) - vecPosRun(1, :);
+        vecVBall    = vecVelRun(1, :);
+        trace = struct();
+        trace.t           = vecTime(1:stepsRun);
+        trace.vBall       = vecVBall;
+        trace.gapTop      = vecGapTop;
+        trace.FBall       = scalSpringBall * max(0, scalRestLen - vecGapTop);
+        trace.FBallDampUp = scalDampBall * vecVBall .* (vecGapTop < scalDiamChain);
+        trace.FBottom     = scalSpringChain * max(0, scalRestLen - ...
+            (vecPosRun(scalNumPart, :) - vecPosRun(scalNumPart-1, :)));
+    end
+
 %% analysis: first contact
 
     % vecBallPosX      = matPosX(1,:);
@@ -429,6 +447,8 @@ function [scalRatioKE, scalLambdaTheory, scalLambda_Measured, info] = sim1d(scal
         scalRatioKE = NaN;
         scalLambdaTheory = NaN;
         scalLambda_Measured = NaN;
+        trace = struct('t', NaN, 'vBall', NaN, 'gapTop', NaN, ...
+            'FBall', NaN, 'FBallDampUp', NaN, 'FBottom', NaN);
         return
     end
     scalTimeWaveArrivalBottom = vecTime(idxWaveArrivalLoop) - vecTime(idxFirstContactLoop);
