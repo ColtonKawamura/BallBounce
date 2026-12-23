@@ -76,4 +76,37 @@ this causes a shift in peak to lower $N$ as well as decreasing overall restituti
 
 
 
+## Higher-order matching tests
+
+Does a second or third restitution maximum appear when the contact lasts two or three acoustic round trips through the chain? Two scans test this: the chain size $N$ at a fixed ball, and the ball mass at a fixed $N$. The acoustic round trip through the chain is $t_r = 2(N-1)\,d/c$, $\Lambda_\text{turn} = t_r/(t_\text{turn} - t_\text{first})$ (round trip over compression time) and $\Lambda_\text{first} = t_r/(t_\text{open} - t_\text{first})$ (round trip over the first continuous contact).
+
+| File | What it does | Output |
+| --- | --- | --- |
+| `src/sim1d.m` | Simulates one impact. Returns the `info` struct with the timing output (`tFirst`, `tTurn`, `tOpen`, `tRoundTrip`, among others); the options `scalTimeStepMax`, `earlyStop` and `verbose` cap the time step, stop once the wave has reached the bottom and contact is lost, and print progress. The `trace` output holds the time histories of the ball velocity, top gap and contact forces. | `info`, `trace` |
+| `src/sweepRestitution.m` | Runs `sim1d` over a grid of settings and collects one table row per run. | table, one row per run |
+| `src/jobHigherKNscan.m` | Chain-size scan over $N = 3$ to 60 at a fixed ball, for several spring and damping settings and two time steps. | `data/higherK/Nscan.csv` |
+| `src/jobHigherKMscan.m` | Ball-mass scan at fixed $N = 20$, 40 and 80, for four damping settings and two time steps. | `data/higherK/mscan.csv` |
+| `src/jobHigherKTraces.m` | Force traces on the ball through single impacts for three ball masses and two damping settings. | `data/higherK/traces.csv` |
+| `julia/higherK/report.jl` | Prints the peak tables for both scans. | peak tables |
+| `julia/higherK/figures.jl` | Draws the scan curves and the force traces. | `figures/higherK/` |
+| `test/testSim1dDefaults.m` and `test/testSweepRestitution.m` | Tests of the `sim1d` defaults and options and of the sweep runner. | pass/fail checks |
+| `julia/higherK/test/runtests.jl` | Tests of the analysis functions. | test summary |
+
+Rerun from the repository root with MATLAB R2026b and Julia 1.12:
+
+```bash
+matlab -batch "addpath('src'); jobHigherKNscan"
+matlab -batch "addpath('src'); jobHigherKMscan"
+matlab -batch "addpath('src'); jobHigherKTraces"
+julia --project=julia/higherK -e 'using Pkg; Pkg.instantiate()'
+julia --project=julia/higherK julia/higherK/report.jl
+julia --project=julia/higherK julia/higherK/figures.jl
+matlab -batch "addpath('src'); addpath('test'); testSim1dDefaults"
+matlab -batch "addpath('src'); addpath('test'); testSweepRestitution"
+julia --project=julia/higherK julia/higherK/test/runtests.jl
+```
+
+The three MATLAB jobs took about 21 s, 53 s and 14 s of wall time, and each rerun reproduces its CSV byte for byte (the runs are deterministic).
+
+A row has $e = \mathrm{NaN}$ when the ball never gets clear of an undamped chain, or when the wave is too damped to compress the bottom contact by 0.05 diameters (for example the most damped setting, `dampHat = 0.03`, at $N$ of 52 and above); the analysis skips those rows.
 
