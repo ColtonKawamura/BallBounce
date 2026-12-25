@@ -1,7 +1,11 @@
-# Where the comb maxima sit: the numbers behind tau/t_r = n/2 + t_p/(2 t_r) for the comb figure.
+# Where the comb maxima sit and how they fade: the numbers behind tau/t_r = n/2 + t_p/(2 t_r) for the comb figure,
+# and the maxima that pass the comb rule, with their heights, in every case of the ball-mass scan.
 # Run from the repository root: julia --project=julia/higherK julia/higherK/report_series.jl
 
 isdefined(@__MODULE__, :comb_case) || include(joinpath(@__DIR__, "fig_comb.jl"))
+
+const SERIES_CHAIN_SIZES = (20.0, 40.0, 80.0)
+const SERIES_DAMPINGS = (0.0, 0.0006, 0.0025, 0.006)
 
 """
     print_comb_series(comb)
@@ -25,7 +29,28 @@ function print_comb_series(comb)
             2 * comb.mean_offset, mean(leave_times))
 end
 
+"""
+    print_damping_table(data, col)
+
+For every case of the ball-mass scan: the maxima that pass the comb rule (robust at both time steps, one touch,
+prominence at least `COMB_MIN_PROMINENCE`, 1/Lambda from `COMB_START` to the upper end of `COMB_X_LIMITS`) with
+their heights above the running median, and how many of the runs in that range touch two or more times.
+"""
+function print_damping_table(data, col)
+    println("Maxima that pass the comb rule, and runs touching two or more times, for 1/Lambda = ",
+            COMB_START, " to ", COMB_X_LIMITS[2], ":")
+    println("   N   zeta     zeta*N    maxima   multi-touch   1/Lambda (height above trend)")
+    for chain_size in SERIES_CHAIN_SIZES, damping in SERIES_DAMPINGS
+        case = comb_case(data, col, chain_size, damping)
+        maxima_text = join([@sprintf("%.2f (%.4f)", peak.x, case.bumps[peak.index]) for peak in case.maxima], ", ")
+        @printf("  %2d   %.4f   %.3f     %d        %2d/%2d         %s\n", chain_size, damping, damping * chain_size,
+                length(case.maxima), count(case.shown .& (case.touches .> 1)), count(case.shown), maxima_text)
+    end
+end
+
 if abspath(PROGRAM_FILE) == @__FILE__
     data, col = read_table(joinpath(DATA_DIR, "mscan.csv"))
     print_comb_series(comb_case(data, col, COMB_CHAIN_SIZE, COMB_DAMPING))
+    println()
+    print_damping_table(data, col)
 end
