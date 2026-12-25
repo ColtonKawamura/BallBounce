@@ -88,9 +88,11 @@ Does a second or third restitution maximum appear when the contact lasts two or 
 | `src/jobHigherKMscan.m` | Ball-mass scan at fixed $N = 20$, 40 and 80, for four damping settings and two time steps. | `data/higherK/mscan.csv` |
 | `src/jobHigherKTraces.m` | Force traces on the ball through single impacts for three ball masses and two damping settings. | `data/higherK/traces.csv` |
 | `julia/higherK/report.jl` | Prints the peak tables for both scans. | peak tables |
+| `julia/higherK/figure_common.jl` | Paths, colors, print text size and helpers shared by the figure scripts and reports below. | |
+| `julia/higherK/fig_comb.jl` | Draws $e$ minus its running median against $1/\Lambda_\text{turn}$ for the ball-mass scan at $N = 20$, with the maxima ringed, $1/\Lambda_\text{turn} = k$ dashed and $1/\Lambda_\text{turn} = n/2 + t_p/(2t_r)$ dotted. A pulse-push is the push the ball gets each time the pulse returns to the top of the chain; $n$ counts them before the ball leaves, and $t_p$ is how long the last one lasts. | `figures/higherK/higherK_comb.png` |
 | `julia/higherK/figures.jl` | Draws the scan curves and the force traces. | `figures/higherK/` |
 | `test/testSim1dDefaults.m` and `test/testSweepRestitution.m` | Tests of the `sim1d` defaults and options and of the sweep runner. | pass/fail checks |
-| `julia/higherK/test/runtests.jl` | Tests of the analysis functions. | test summary |
+| `julia/higherK/test/runtests.jl` | Tests of the analysis functions and the figure helpers. | test summary |
 
 Rerun from the repository root with MATLAB R2026b and Julia 1.12:
 
@@ -100,11 +102,14 @@ matlab -batch "addpath('src'); jobHigherKMscan"
 matlab -batch "addpath('src'); jobHigherKTraces"
 julia --project=julia/higherK -e 'using Pkg; Pkg.instantiate()'
 julia --project=julia/higherK julia/higherK/report.jl
+julia --project=julia/higherK julia/higherK/fig_comb.jl
 julia --project=julia/higherK julia/higherK/figures.jl
 matlab -batch "addpath('src'); addpath('test'); testSim1dDefaults"
 matlab -batch "addpath('src'); addpath('test'); testSweepRestitution"
 julia --project=julia/higherK julia/higherK/test/runtests.jl
 ```
+
+Each `fig_*.jl` script writes the screen version, a dark PNG, by default, and the print version, a light PDF with 10 pt text when printed 246 pt wide, with the argument `light`. Two runs give byte-identical files. The figures and reports write the damping `dampHat` as $\hat\zeta$, as the paper does.
 
 The three MATLAB jobs took about 21 s, 53 s and 14 s of wall time, and each rerun reproduces its CSV byte for byte (the runs are deterministic).
 

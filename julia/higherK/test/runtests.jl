@@ -84,3 +84,5 @@ include(joinpath(@__DIR__, "..", "analysis.jl"))
         end
     end
 end
+
+include(joinpath(@__DIR__, "test_figure_common.jl"))
