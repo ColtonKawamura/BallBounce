@@ -91,6 +91,7 @@ Does a second or third restitution maximum appear when the contact lasts two or 
 | `julia/higherK/figure_common.jl` | Paths, colors, print text size and helpers shared by the figure scripts and reports below. | |
 | `julia/higherK/fig_comb.jl` | Draws $e$ minus its running median against $1/\Lambda_\text{turn}$ for the ball-mass scan at $N = 20$, with the maxima ringed, $1/\Lambda_\text{turn} = k$ dashed and $1/\Lambda_\text{turn} = n/2 + t_p/(2t_r)$ dotted. A pulse-push is the push the ball gets each time the pulse returns to the top of the chain; $n$ counts them before the ball leaves, and $t_p$ is how long the last one lasts. | `figures/higherK/higherK_comb.png` |
 | `julia/higherK/fig_pulse_push.jl` | Draws the force on the ball and its speed through pulse-push 2 from the force traces ($N = 40$, ball mass 90.75, `dampHat = 0.0025`), with the push duration $t_p$ marked. | `figures/higherK/higherK_pulse_push.png` |
+| `julia/higherK/report_series.jl` | Prints, for each comb maximum, the last pulse-push $n$, how long after it the ball leaves, the first contact over the compression time, and $1/\Lambda_\text{turn}$ against $n/2 + t_p/(2t_r)$. | table |
 | `julia/higherK/figures.jl` | Draws the scan curves and the force traces. | `figures/higherK/` |
 | `test/testSim1dDefaults.m` and `test/testSweepRestitution.m` | Tests of the `sim1d` defaults and options and of the sweep runner. | pass/fail checks |
 | `julia/higherK/test/runtests.jl` | Tests of the analysis functions and the figure helpers. | test summary |
@@ -105,6 +106,7 @@ julia --project=julia/higherK -e 'using Pkg; Pkg.instantiate()'
 julia --project=julia/higherK julia/higherK/report.jl
 julia --project=julia/higherK julia/higherK/fig_comb.jl
 julia --project=julia/higherK julia/higherK/fig_pulse_push.jl
+julia --project=julia/higherK julia/higherK/report_series.jl
 julia --project=julia/higherK julia/higherK/figures.jl
 matlab -batch "addpath('src'); addpath('test'); testSim1dDefaults"
 matlab -batch "addpath('src'); addpath('test'); testSweepRestitution"
