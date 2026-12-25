@@ -101,6 +101,14 @@ function running_median(values; half::Int=4)
 end
 
 """
+    contact_openings(times, gaps)
+
+Times at which the ball leaves the top particle of the chain: the surface gap, negative while they touch,
+goes from below zero to zero or above between two samples, and the later sample's time is returned.
+"""
+contact_openings(times, gaps) = [times[index] for index in 2:length(gaps) if gaps[index - 1] < 0 <= gaps[index]]
+
+"""
     mass_scan_rows(data, col, chain_size, damping, time_step)
 
 Row indices of one case of the ball-mass scan, sorted by ball mass.

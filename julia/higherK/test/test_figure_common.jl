@@ -9,6 +9,11 @@ isdefined(@__MODULE__, :FIGURE_COMMON) || include(joinpath(@__DIR__, "..", "figu
         @test all(isnan, running_median([NaN, NaN]; half=0))
     end
 
+    @testset "contact_openings" begin
+        @test contact_openings([0.0, 1.0, 2.0, 3.0, 4.0], [-0.1, -0.05, 0.02, -0.01, 0.0]) == [2.0, 4.0]
+        @test isempty(contact_openings([0.0, 1.0], [-0.2, -0.1]))
+    end
+
     @testset "light_variant" begin
         @test light_variant(String[]) == false
         @test light_variant(["light"]) == true
