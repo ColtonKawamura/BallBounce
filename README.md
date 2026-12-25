@@ -84,7 +84,7 @@ Does a second or third restitution maximum appear when the contact lasts two or 
 | --- | --- | --- |
 | `src/sim1d.m` | Simulates one impact. Returns the `info` struct with the timing output (`tFirst`, `tTurn`, `tOpen`, `tRoundTrip`, among others); the options `scalTimeStepMax`, `earlyStop` and `verbose` cap the time step, stop once the wave has reached the bottom and contact is lost, and print progress. The `trace` output holds the time histories of the ball velocity, top gap and contact forces. | `info`, `trace` |
 | `src/sweepRestitution.m` | Runs `sim1d` over a grid of settings and collects one table row per run. | table, one row per run |
-| `src/jobHigherKNscan.m` | Chain-size scan over $N = 3$ to 60 at a fixed ball, for several spring and damping settings and two time steps. | `data/higherK/Nscan.csv` |
+| `src/jobHigherKNscan.m` | Chain-size scan over $N = 3$ to 60 at a fixed ball, for several spring and damping settings, among them the four of the Supplemental Material's model figure, and two time steps. | `data/higherK/Nscan.csv` |
 | `src/jobHigherKMscan.m` | Ball-mass scan at fixed $N = 20$, 40 and 80, for four damping settings and two time steps. | `data/higherK/mscan.csv` |
 | `src/jobHigherKTraces.m` | Force traces on the ball through single impacts for three ball masses and two damping settings. | `data/higherK/traces.csv` |
 | `julia/higherK/report.jl` | Prints the peak tables for both scans. | peak tables |

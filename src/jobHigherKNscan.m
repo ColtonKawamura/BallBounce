@@ -20,7 +20,10 @@ matSettings = [ ...
     0.7, 0;
     1.0, 0;
     2.5, 0;
-    3.5, 0];
+    3.5, 0;
+    3.5, 0.006;    % with 0.7, 0.03: the four settings of the Supplemental Material's model figure
+    4.0, 0.0025;
+    4.5, 0.0001];
 
 nSetting = size(matSettings, 1);
 cellTables = cell(nSetting, 1);
